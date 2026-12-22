@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from 'reactstrap';
-import '../../customCardsInPlay.css';
-import '../../deck-of-cards.css';
+import cardShufflingAnimation from '../../res/card_shuffling_loading.gif'
+import { EVENTS as E } from '../../app/events.mjs';
+import CardCreatorListItem from "./CardCreatorListItem";
 
 export default function CustomCardsInPlay({socket, allCards}) {
 
@@ -9,7 +10,26 @@ export default function CustomCardsInPlay({socket, allCards}) {
 
     const toggleDrawCardModal = () => setIsDrawCardModalOpen(!isDrawCardModalOpen);
 
-    const [isDrawButtonDisabled, setIsDrawButtonDisabled] = useState(false)
+    const [isShuffling, setIsShuffling] = useState(false)
+
+    const [cardBody, setCardBody] = useState("")
+
+    const cardThumbnail = (socket, card) => {
+        return (
+            <CardCreatorListItem socket={socket} card={card} setSelectedCard={()=>{}} selectedCard={{id: null}}/>
+        )
+    }
+
+    const drawCard = () => {
+        setIsShuffling(true)
+        // Draw random card
+        const randomCard = allCards[Math.floor((Math.random() * allCards.length))]
+        console.log(randomCard)
+        setTimeout(() => {
+            setIsShuffling(false)
+            setCardBody(cardThumbnail(socket, randomCard))
+        }, 3000)
+    }
 
     return (
         <>
@@ -20,10 +40,10 @@ export default function CustomCardsInPlay({socket, allCards}) {
             >
                 <ModalHeader toggle={toggleDrawCardModal}>Draw custom card</ModalHeader>
                 <ModalBody style={{ height: "50vh" }}>
-                    hello world
+                    { isShuffling ? <div className="text-center"><span>Choosing random card...</span><img src={cardShufflingAnimation}/></div> : cardBody }
                 </ModalBody>
                 <ModalFooter className="d-flex justify-content-center">
-                    <Button className="munchkinButton" disabled={isDrawButtonDisabled}>~ Draw ~</Button>
+                    <Button className="munchkinButton" onClick={drawCard} disabled={isShuffling}>~ Draw ~</Button>
                 </ModalFooter>
             </Modal>
             <div className="sticky-bottom-right">

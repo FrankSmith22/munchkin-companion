@@ -3,8 +3,9 @@ import { EVENTS as E } from '../../app/events.mjs';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faTrashCan, faPencil } from '@fortawesome/free-solid-svg-icons';
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from 'reactstrap';
+import { CARD_TYPES } from './CardCreator';
 
-export default function CardCreatorListItem({socket, card, setSelectedCard, selectedCard, isConnected, setShowDisconnectedToast, toggleNewCardModalIsOpen, setEditingCardContent, setDefaultCardContent, CARD_TYPES}) {
+export default function CardCreatorListItem({socket, card, setSelectedCard, selectedCard, isConnected, setShowDisconnectedToast, toggleNewCardModalIsOpen, setEditingCardContent, setDefaultCardContent}) {
 
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false)
     const [deletingCard, setDeletingCard] = useState("")

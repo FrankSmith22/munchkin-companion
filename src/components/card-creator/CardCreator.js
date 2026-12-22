@@ -4,12 +4,12 @@ import { useState } from "react";
 import CardCreatorListItem from "./CardCreatorListItem";
 import CardCreatorEditor from "./CardCreatorEditor";
 
-export default function CardCreator({socket, setDisplayMode, isConnected, setShowDisconnectedToast, allCards}){
+export const CARD_TYPES = {
+    DOOR: "door",
+    TREASURE: "treasure"
+}
 
-    const CARD_TYPES = {
-        DOOR: "door",
-        TREASURE: "treasure"
-    }
+export default function CardCreator({socket, setDisplayMode, isConnected, setShowDisconnectedToast, allCards}){
 
     const newCardDefaultContent = {
         data: {
@@ -45,7 +45,7 @@ export default function CardCreator({socket, setDisplayMode, isConnected, setSho
     return (
         <>
         <BackButton socket={socket} confirm={false} setDisplayMode={setDisplayMode} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast}/>
-        <CardCreatorEditor socket={socket} newCardModalIsOpen={newCardModalIsOpen} setNewCardModalIsOpen={setNewCardModalIsOpen} toggleNewCardModalIsOpen={toggleNewCardModalIsOpen} defaultCardContent={defaultCardContent} editingCardContent={editingCardContent} CARD_TYPES={CARD_TYPES}/>
+        <CardCreatorEditor socket={socket} newCardModalIsOpen={newCardModalIsOpen} setNewCardModalIsOpen={setNewCardModalIsOpen} toggleNewCardModalIsOpen={toggleNewCardModalIsOpen} defaultCardContent={defaultCardContent} editingCardContent={editingCardContent} />
         <div className="container-fluid">
             <Row className="justify-content-evenly">
                 <Col xs="3" md="2" className="mx-1 my-1 p-0">
@@ -58,7 +58,7 @@ export default function CardCreator({socket, setDisplayMode, isConnected, setSho
                 {allCards.map(card => {
                     return (
                         <Col key={card.id} xs="3" md="2" className="mx-1 my-1 p-0">
-                            <CardCreatorListItem socket={socket} card={card} selectedCard={selectedCard} setSelectedCard={setSelectedCard} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast} toggleNewCardModalIsOpen={toggleNewCardModalIsOpen} setEditingCardContent={setEditingCardContent} setDefaultCardContent={setDefaultCardContent} CARD_TYPES={CARD_TYPES}/>
+                            <CardCreatorListItem socket={socket} card={card} selectedCard={selectedCard} setSelectedCard={setSelectedCard} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast} toggleNewCardModalIsOpen={toggleNewCardModalIsOpen} setEditingCardContent={setEditingCardContent} setDefaultCardContent={setDefaultCardContent} />
                         </Col>
                     )
                 })}

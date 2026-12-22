@@ -4,8 +4,9 @@ import { useEffect, useState, useRef } from "react";
 import { EVENTS as E } from '../../app/events.mjs';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera, faCoins, faDoorClosed, faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import { CARD_TYPES } from "./CardCreator";
 
-export default function CardEditor({socket, newCardModalIsOpen, setNewCardModalIsOpen, toggleNewCardModalIsOpen, defaultCardContent, editingCardContent, CARD_TYPES}){
+export default function CardEditor({socket, newCardModalIsOpen, setNewCardModalIsOpen, toggleNewCardModalIsOpen, defaultCardContent, editingCardContent}){
 
     const setCustomCardFields = (newContent) => {
         try {
