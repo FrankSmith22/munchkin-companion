@@ -3,7 +3,7 @@ import { EVENTS as E } from '../app/events.mjs';
 import BackButton from './BackButton';
 import RulesButton from './RulesButton';
 import '../sidebar.css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBars, faBook } from '@fortawesome/free-solid-svg-icons';
 import CombatButton from './CombatButton';
@@ -11,11 +11,12 @@ import { PICTURES as P } from '../app/pictureMapping';
 import bellLow from "../res/Synth_Bell_A_lo.wav";
 import bellHigh from "../res/Synth_Bell_A_hi.wav";
 
-export default function PlayerCard({socket, playerObj, allPlayers, allRules, rulesErrorMsg, isConnected, setShowDisconnectedToast}){
+export default function PlayerCard({socket, playerObj, allPlayers, rulesErrorMsg, isConnected, setShowDisconnectedToast}){
 
     const [sidebarToggle, setSidebarToggle] = useState(true)
     const [sidebarPosition, setSidebarPosition] = useState("0px")
     const [sidebarCloseBtnPosition, setSidebarCloseBtnPosition] = useState("40px")
+    const [allRules, setAllRules] = useState([])
 
     const toggleSidebar = () => {
         if (sidebarToggle){
@@ -76,6 +77,23 @@ export default function PlayerCard({socket, playerObj, allPlayers, allRules, rul
         }
         socket.emit(E.PLAYER_GEAR_DEC)
     }
+
+    useEffect(() => {
+
+        function onGetRules(allRules) {
+            console.log("Got rules from server:")
+            console.log(allRules)
+            setAllRules(JSON.parse(allRules))
+        }
+
+        socket.emit(E.GET_RULES)
+
+        socket.on(E.GET_RULES, onGetRules)
+
+        return () => {
+            socket.off(E.GET_RULES, onGetRules)
+        }
+    }, [])
 
     return (
         <>

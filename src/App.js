@@ -54,7 +54,6 @@ export default function App() {
     const [playerObj, setPlayerObj] = useState(null)
     const [allPlayers, setAllPlayers] = useState(null)
     const [roomId, setRoomId] = useState("")
-    const [allRules, setAllRules] = useState([])
     const [rulesErrorMsg, setRulesErrorMsg] = useState("")
     const [showDisconnectedToast, setShowDisconnectedToast] = useState(false)
 
@@ -180,21 +179,7 @@ export default function App() {
             }
         }
 
-
-        function onGetRules(allRules) {
-            console.log("Got rules from server:")
-            console.log(allRules)
-            setAllRules(JSON.parse(allRules))
-            setRulesErrorMsg("")
-        }
-
-        function onRulesError({message}) {
-            console.log(`Got error message from server for getting rules: ${message}`)
-            setRulesErrorMsg(message)
-        }
-
         socket.connect()
-        socket.emit(E.GET_RULES)
         attemptReconnect()
 
         socket.on(E.CONNECTION, onConnect)
@@ -204,8 +189,6 @@ export default function App() {
         socket.on(E.PLAYER_UPDATE, onPlayerUpdate)
         socket.on(E.PARTY_UPDATE, onPartyUpdate)
         socket.on(E.DISCONNECT_ROOM, onDisconnectRoom)
-        socket.on(E.GET_RULES, onGetRules)
-        socket.on(E.RULES_ERROR, onRulesError)
         
         return () => {
             socket.off(E.CONNECTION, onConnect)
@@ -215,8 +198,6 @@ export default function App() {
             socket.off(E.PLAYER_UPDATE, onPlayerUpdate)
             socket.off(E.PARTY_UPDATE, onPartyUpdate)
             socket.off(E.DISCONNECT_ROOM, onDisconnectRoom)
-            socket.off(E.GET_RULES, onGetRules)
-            socket.off(E.RULES_ERROR, onRulesError)
         }
     }, [])
 
@@ -224,7 +205,7 @@ export default function App() {
         <div className="App">
             <ConnectionState isConnected={isConnected} roomId={roomId} setShowDisconnectedToast={setShowDisconnectedToast} showDisconnectedToast={showDisconnectedToast}/>
             {pageToDisplay === DISPLAY_MODES.MODE_SELECT ? <ModeSelect socket={socket} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast}/> : <></>}
-            {pageToDisplay === DISPLAY_MODES.PLAYER_MODE ? <PlayerCard socket={socket} playerObj={playerObj} allPlayers={allPlayers} allRules={allRules} rulesErrorMsg={rulesErrorMsg} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast}/> : <></>}
+            {pageToDisplay === DISPLAY_MODES.PLAYER_MODE ? <PlayerCard socket={socket} playerObj={playerObj} allPlayers={allPlayers} rulesErrorMsg={rulesErrorMsg} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast}/> : <></>}
             {pageToDisplay === DISPLAY_MODES.TV_MODE ? <TvCard socket={socket} allPlayers={allPlayers} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast}/> : <></>}
         </div>
     );
