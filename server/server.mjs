@@ -62,9 +62,13 @@ const storage = new Storage({
     keyFilename: serviceAccount
 });
 
-async function getRulesToClient(socketObj) {
+async function getRulesToClient(socketObj, roomId) {
     try {
-        const snapshot = await DB.collection(RULES_COLLECTION_NAME).get()
+        let query = DB.collection(RULES_COLLECTION_NAME)
+        if (!roomId.match(/swift\d*/)) {
+            query = query.where("isSwift", "==", false)
+        }
+        let snapshot = await query.get()
         let allRules = []
         snapshot.forEach((doc) => {
             allRules.push({id: doc.id, data: doc.data()})
@@ -305,7 +309,7 @@ io.on(E.CONNECTION, socket => {
         if (playerObj){
             playerObj.lastInteractedTime = Date.now()
         }
-        const errMsg = getRulesToClient(socket)
+        const errMsg = getRulesToClient(socket, playerRoomId)
         if (errMsg) {
             socket.emit(E.RULES_ERROR, {"message": errMsg})
         }
@@ -318,7 +322,7 @@ io.on(E.CONNECTION, socket => {
         })
         console.log(`New rule added with id: ${response.id}`)
         socket.emit(E.NEW_RULE_SUCCESS)
-        const errMsg = getRulesToClient(io)
+        const errMsg = getRulesToClient(io, playerRoomId)
         if (errMsg) {
             socket.emit(E.RULES_ERROR, {"message": errMsg})
         }
@@ -328,7 +332,7 @@ io.on(E.CONNECTION, socket => {
         if (!ruleId) return
         await DB.collection(RULES_COLLECTION_NAME).doc(ruleId).delete()
         console.log(`Rule id ${ruleId} deleted`)
-        const errMsg = getRulesToClient(io)
+        const errMsg = getRulesToClient(io, playerRoomId)
         if (errMsg) {
             socket.emit(E.RULES_ERROR, {"message": errMsg})
         }
@@ -343,7 +347,7 @@ io.on(E.CONNECTION, socket => {
         await DB.collection(RULES_COLLECTION_NAME).doc(ruleId).set(newRule)
         console.log("Rule updated")
         socket.emit(E.UPDATE_RULE_SUCCESS)
-        const errMsg = getRulesToClient(io)
+        const errMsg = getRulesToClient(io, playerRoomId)
         if (errMsg) {
             socket.emit(E.RULES_ERROR, {"message": errMsg})
         }

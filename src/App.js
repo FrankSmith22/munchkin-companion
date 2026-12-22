@@ -56,8 +56,6 @@ export default function App() {
     const [playerObj, setPlayerObj] = useState(null)
     const [allPlayers, setAllPlayers] = useState(null)
     const [roomId, setRoomId] = useState("")
-    const [allRules, setAllRules] = useState([])
-    const [rulesErrorMsg, setRulesErrorMsg] = useState("")
     const [showDisconnectedToast, setShowDisconnectedToast] = useState(false)
     const [allCards, setAllCards] = useState([])
 
@@ -187,21 +185,11 @@ export default function App() {
         }
 
 
-        function onGetRules(allRules) {
-            setAllRules(JSON.parse(allRules))
-            setRulesErrorMsg("")
-        }
-
-        function onRulesError({message}) {
-            setRulesErrorMsg(message)
-        }
-
         function onGetCards(allCards) {
             setAllCards(JSON.parse(allCards))
         }
 
         socket.connect()
-        socket.emit(E.GET_RULES)
         socket.emit(E.GET_CARDS)
         attemptReconnect()
 
@@ -212,8 +200,6 @@ export default function App() {
         socket.on(E.PLAYER_UPDATE, onPlayerUpdate)
         socket.on(E.PARTY_UPDATE, onPartyUpdate)
         socket.on(E.DISCONNECT_ROOM, onDisconnectRoom)
-        socket.on(E.GET_RULES, onGetRules)
-        socket.on(E.RULES_ERROR, onRulesError)
         socket.on(E.GET_CARDS, onGetCards)
         
         return () => {
@@ -224,8 +210,6 @@ export default function App() {
             socket.off(E.PLAYER_UPDATE, onPlayerUpdate)
             socket.off(E.PARTY_UPDATE, onPartyUpdate)
             socket.off(E.DISCONNECT_ROOM, onDisconnectRoom)
-            socket.off(E.GET_RULES, onGetRules)
-            socket.off(E.RULES_ERROR, onRulesError)
             socket.off(E.GET_CARDS, onGetCards)
         }
     }, [])
@@ -234,7 +218,7 @@ export default function App() {
         <div className="App">
             <ConnectionState isConnected={isConnected} roomId={roomId} setShowDisconnectedToast={setShowDisconnectedToast} showDisconnectedToast={showDisconnectedToast}/>
             {pageToDisplay === DISPLAY_MODES.MODE_SELECT ? <ModeSelect socket={socket} setDisplayMode={setDisplayMode} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast}/> : <></>}
-            {pageToDisplay === DISPLAY_MODES.PLAYER_MODE ? <PlayerCard socket={socket} setDisplayMode={setDisplayMode} playerObj={playerObj} allPlayers={allPlayers} allRules={allRules} rulesErrorMsg={rulesErrorMsg} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast} allCards={allCards}/> : <></>}
+            {pageToDisplay === DISPLAY_MODES.PLAYER_MODE ? <PlayerCard socket={socket} setDisplayMode={setDisplayMode} playerObj={playerObj} allPlayers={allPlayers} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast} allCards={allCards}/> : <></>}
             {pageToDisplay === DISPLAY_MODES.TV_MODE ? <TvCard socket={socket} setDisplayMode={setDisplayMode} allPlayers={allPlayers} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast}/> : <></>}
             {pageToDisplay === DISPLAY_MODES.CARD_CREATOR_MODE ? <CardCreator socket={socket} setDisplayMode={setDisplayMode} isConnected={isConnected} setShowDisconnectedToast={setShowDisconnectedToast} allCards={allCards}/> : <></>}
         </div>
